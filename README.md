@@ -52,7 +52,7 @@ So I built something that actually listens to me speak and tells me exactly what
 ### Setup
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/voice-interview-coach
+git clone https://github.com/basantnema31/voice-interview-coach
 cd voice-interview-coach
 npm install
 cp .env.example .env.local
