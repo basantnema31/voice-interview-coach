@@ -4,7 +4,7 @@
 
 Built with OpenAI Codex during the **GfG × OpenAI Build with Codex** live session.
 
-🔗 **Live Demo:** _[link will be added after deployment]_
+🔗 **Live Demo:** [https://voice-interview-coach-seven.vercel.app/](https://voice-interview-coach-seven.vercel.app/)
 
 ---
 
