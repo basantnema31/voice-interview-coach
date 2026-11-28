@@ -1,17 +1,13 @@
-// Jest + ts-jest config for Next.js App Router project
-import type { Config } from "jest";
+// Jest config for Next.js App Router project
 import nextJest from "next/jest.js";
 
 const createJestConfig = nextJest({ dir: "./" });
 
-const config: Config = {
-  coverageProvider: "v8",
+export default createJestConfig({
   testEnvironment: "jsdom",
+  // runs @testing-library/jest-dom matchers after the test framework loads
   setupFilesAfterFramework: ["<rootDir>/jest.setup.ts"],
-  // Note: Next.js jest config handles most transforms automatically via createJestConfig
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
   },
-};
-
-export default createJestConfig(config);
+} as any);
