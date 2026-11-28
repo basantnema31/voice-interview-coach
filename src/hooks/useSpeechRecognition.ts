@@ -26,25 +26,28 @@ export function useSpeechRecognition(): SpeechRecognitionResult {
   const [isSupported, setIsSupported] = useState(false);
 
   // Using a ref so we don't trigger re-renders on every recognition event
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
-    const SpeechRecognition =
-      window.SpeechRecognition || (window as any).webkitSpeechRecognition;
+    // Web Speech API — available in Chrome/Edge; not in Firefox or Safari
+    // Using `any` here because TypeScript's DOM lib doesn't include webkitSpeechRecognition
+    const SpeechRecognitionAPI =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
-    if (!SpeechRecognition) {
+    if (!SpeechRecognitionAPI) {
       setIsSupported(false);
       return;
     }
 
     setIsSupported(true);
 
-    const recognition = new SpeechRecognition();
+    const recognition = new SpeechRecognitionAPI();
     recognition.continuous = true;
     recognition.interimResults = true;
     recognition.lang = "en-US";
 
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
+    recognition.onresult = (event: any) => {
       let fullTranscript = "";
       for (let i = 0; i < event.results.length; i++) {
         fullTranscript += event.results[i][0].transcript;
@@ -52,8 +55,8 @@ export function useSpeechRecognition(): SpeechRecognitionResult {
       setTranscript(fullTranscript);
     };
 
-    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      // "no-speech" is common and not really an error worth showing
+    recognition.onerror = (event: any) => {
+      // "no-speech" fires when the mic picks up silence — not a real error
       if (event.error === "no-speech") return;
       setError(`Mic error: ${event.error}. Please check browser permissions.`);
       setMicState("idle");
