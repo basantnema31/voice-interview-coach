@@ -3,18 +3,20 @@ import OpenAI from "openai";
 import { CoachRequest, CoachingResult } from "@/types";
 import { COACH_SYSTEM_PROMPT, buildCoachPrompt } from "@/lib/prompts";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+/**
+ * Lazy helper to instantiate the OpenAI client at runtime
+ * so builds do not crash when OPENAI_API_KEY is not yet populated.
+ */
+function getOpenAIClient(): OpenAI {
+  const apiKey = process.env.OPENAI_API_KEY || "dummy-key-for-build";
+  return new OpenAI({ apiKey });
+}
 
 /**
  * POST /api/coach
  *
  * Accepts a question + transcript + role, calls GPT-4o,
  * and returns structured coaching feedback.
- *
- * I'm using json_object response format so we don't have to
- * parse flakey markdown-wrapped JSON from the model.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -35,6 +37,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!process.env.OPENAI_API_KEY) {
+      return NextResponse.json(
+        { error: "OPENAI_API_KEY is not configured on the server." },
+        { status: 500 }
+      );
+    }
+
+    const openai = getOpenAIClient();
     const completion = await openai.chat.completions.create({
       model: "gpt-4o",
       response_format: { type: "json_object" },
@@ -42,7 +52,7 @@ export async function POST(req: NextRequest) {
         { role: "system", content: COACH_SYSTEM_PROMPT },
         { role: "user", content: buildCoachPrompt(question, transcript, role) },
       ],
-      temperature: 0.4, // lower temp = more consistent scoring
+      temperature: 0.4,
       max_tokens: 800,
     });
 
